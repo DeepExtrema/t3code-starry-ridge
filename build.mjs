@@ -290,7 +290,8 @@ export function skyCss(m, { dotScale = DOT_SCALE, tone = SKY_TONE, rest = TWINKL
   });
   const sky =
     `:root{--cw:max(100vw/192,100vh/108)}` +
-    `html{background:#09090b ${dataUri(skySvg(m, dotScale, tone, rest))} 50% 100%/cover no-repeat fixed!important}` +
+    // --sr-sky is the whole sky, kept in a variable so the cover over a parked preview tab (see the panels) can repeat it
+    `html{--sr-sky:#09090b ${dataUri(skySvg(m, dotScale, tone, rest))} 50% 100%/cover no-repeat fixed;background:var(--sr-sky)!important}` +
     `body{background:none!important}` +
     `${layers},body::after{content:"";position:fixed;z-index:-1;pointer-events:none;opacity:0}` +
     // The mask is a grid of soft discs that lets through only some of a group's stars. sr-pick slides it one notch
@@ -318,6 +319,10 @@ function panelCss() {
   const waiting = `[data-thread-item]:has([data-sidebar-row]:is(.bg-transparent,.bg-warning\\/4))`, violet = "150 80 220";
   return `${PANEL_MARK}${S};--sr-horizon:linear-gradient(90deg,transparent,#8c309b 14%,#f86bd8 38%,#ffedce 54%,#f86bd8 70%,#8c309b 88%,transparent)}` +
     `[data-slot="sidebar-wrapper"],[data-slot="sidebar"],[data-slot="sidebar-inset"],div:has(>[data-chat-column]),[data-chat-column],[data-workspace-area="conversation"],.messages-timeline-scroll,[data-timeline-loading]{background:transparent!important}` +
+    // T3 Code parks a preview tab an agent is using at the window's top left, one layer under the app, and counts on
+    // the boxes above being opaque to hide it. They no longer are, so the tab goes under the twinkles, the sky over it.
+    `[data-preview-rendering=active][style*="z-index: -1"]{z-index:-9!important}` +
+    `[data-preview-rendering=active][style*="z-index: -1"]::after{content:"";position:absolute;inset:0;background:var(--sr-sky)}` +
     // sidebar and header sit against the window's edges as one dark frame, with a hairline where they meet the sky
     `[data-slot="sidebar-container"]{border:0!important}` +
     `[data-slot="sidebar-inner"]{background-color:${S2}!important;border-right:1px solid ${edge};position:relative}` +
